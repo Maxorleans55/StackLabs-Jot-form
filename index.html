@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StackLabs Team Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, techy, welcoming — a team joining a lab
+   IDEA: the StackLabs logo as a place — you fly through its neon ring, layer by layer
+   PICTURE: live Three.js starfield, glowing ring and the stacked-layer mark behind a floating glass card
+   COLOUR and TYPE: brand black #03050c, cyan #22d3ee, electric blue #2563eb, white; Poppins
+   LAYOUT: one calm centred column of fields on a glass card, step rail on top, camera moves per step */
+:root{color-scheme:dark;--bg:#03050c;--ink:#f1f5ff;--mute:#9fb0cc;--cy:#22d3ee;--bl:#2563eb;--card:rgba(10,16,34,.72);--line:rgba(56,189,248,.28);--err:#fb7185}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,4vw,48px) 16px 40px;perspective:1400px}
+header{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px;text-align:center}
+.logo{width:min(220px,60vw);height:auto;filter:drop-shadow(0 0 18px rgba(34,211,238,.45))}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.rail{display:flex;gap:8px;margin:6px 0 18px;flex-wrap:wrap;justify-content:center}
+.rail button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute);background:rgba(3,6,16,.55)}
+.rail button .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--line)}
+.rail button[aria-current=step]{color:#fff;border-color:var(--cy);box-shadow:0 0 16px rgba(34,211,238,.35)}
+.rail button[aria-current=step] .n,.rail button.done .n{background:linear-gradient(135deg,var(--cy),var(--bl));border-color:transparent;color:#00121a;font-weight:700}
+.rail button:disabled{cursor:default;opacity:.55}
+.rail .t{display:inline}
+@media(max-width:640px){.rail .t{display:none}.rail button[aria-current=step] .t{display:inline}}
+.stage{position:relative;width:min(640px,100%);transform-style:preserve-3d}
+.card{background:var(--card);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 0 0 1px rgba(37,99,235,.15),0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.step{display:none}.step.on{display:block}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 22px;font-size:15px}
+.f{margin-bottom:18px}
+label.l,.l{display:block;font-weight:500;margin-bottom:6px;font-size:15px}
+.req{color:var(--cy);white-space:nowrap}
+.hint{display:block;color:var(--mute);font-size:13px;margin-top:5px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(2,6,18,.7);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;outline:none;transition:border-color .2s,box-shadow .2s,transform .25s}
+textarea{min-height:110px;resize:vertical}
+select option{background:#0a1022}
+input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.22),0 0 22px rgba(34,211,238,.25)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.bad input,.bad select,.bad textarea,.bad .drop,.bad .chips{border-color:var(--err)!important}
+.msg{display:none;color:var(--err);font-size:13px;margin-top:5px}.bad .msg{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:1px solid transparent;border-radius:14px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(2,6,18,.6);font-size:14px;transition:all .2s}
+.chip input:checked+span{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(37,99,235,.35));border-color:var(--cy);box-shadow:0 0 16px rgba(34,211,238,.3);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--cy);outline-offset:2px}
+.chip input:disabled+span{opacity:.4}
+.drop{display:flex;align-items:center;gap:16px;border:1.5px dashed var(--line);border-radius:16px;padding:14px;cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--cy);background:rgba(34,211,238,.06)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ava{width:76px;height:76px;flex:none;border-radius:50%;border:2px solid var(--cy);display:grid;place-items:center;overflow:hidden;background:rgba(37,99,235,.15);box-shadow:0 0 20px rgba(34,211,238,.35)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava svg{width:34px;height:34px;color:var(--cy)}
+.drop b{display:block;font-weight:600}.drop small{color:var(--mute)}
+.mx{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(2,6,18,.5);border:1px solid transparent}
+.mrow.bad{border-color:var(--err)}
+.mrow .nm{font-size:14px}
+.seg{display:flex;gap:4px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-width:44px;height:36px;padding:0 8px;border-radius:9px;border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.seg input:checked+span{background:linear-gradient(135deg,var(--cy),var(--bl));color:#00121a;font-weight:700;border-color:transparent}
+.seg input:focus-visible+span{outline:2px solid var(--cy)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin-bottom:8px}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}.seg span{min-width:0;flex:1}.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(2,6,18,.55);cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;accent-color:var(--cy);margin-top:2px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:0 22px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.btn.go{border:0;color:#00121a;background:linear-gradient(135deg,var(--cy),var(--bl));box-shadow:0 0 24px rgba(34,211,238,.45);margin-left:auto}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.done-card{text-align:center;padding:20px 0}
+.done-card .ring{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--cy);display:grid;place-items:center;box-shadow:0 0 40px rgba(34,211,238,.6)}
+.done-card .ring svg{width:44px;height:44px;color:var(--cy)}
+.note{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
+.preview{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid #f59e0b;color:#fde68a;font-size:14px}
+/* card motion: orbiting neon border, cursor glare, pops and pulses */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card{position:relative;isolation:isolate;will-change:transform}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--a),transparent 0 55%,rgba(34,211,238,.9) 70%,#2563eb 80%,transparent 92%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:orbit 5s linear infinite;filter:drop-shadow(0 0 6px rgba(34,211,238,.8))}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,-10%),rgba(34,211,238,.13),transparent 60%)}
+@keyframes orbit{to{--a:360deg}}
+.btn.go{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 38px rgba(34,211,238,.75),0 0 0 4px rgba(34,211,238,.12)}}
+.chip input:checked+span,.seg input:checked+span{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.88)}100%{transform:scale(1)}}
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus,select:focus,textarea:focus{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 440 210" role="img" aria-label="StackLabs">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+      <g fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M220 12 L282 46 L220 80 L158 46 Z"/>
+        <path d="M158 70 L220 104 L282 70"/>
+        <path d="M158 94 L220 128 L282 94"/>
+      </g>
+      <text x="220" y="196" text-anchor="middle" font-family="Poppins,sans-serif" font-size="64" fill="#fff"><tspan font-weight="700">stack</tspan><tspan font-weight="400">labs</tspan></text>
+    </svg>
+    <p class="sub">DCIT323 Final Project · Team member info</p>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Form steps"></nav>
+
+  <div class="stage" id="stage">
+  <form class="card" id="f" method="post" enctype="multipart/form-data" action="https://submit.jotform.com/submit/263314984660059" target="jfsink" novalidate accept-charset="utf-8">
+    <input type="hidden" name="formID" value="263314984660059">
+    <input type="hidden" name="simple_spc" value="263314984660059-263314984660059">
+    <input type="hidden" name="website" value="">
+    <input type="hidden" name="submitSource" value="form">
+    <div id="mxHidden"></div>
+
+    <section class="step on" data-t="You">
+      <h2>Who's joining the stack?</h2>
+      <p class="lead">Your details go on our group form, which is due Sunday 29 Nov at 5:00 pm.</p>
+      <div class="f two">
+        <div data-req><label class="l" for="fn">First name <span class="req">*</span></label><input id="fn" type="text" name="q19_fullName[first]" autocomplete="given-name"><span class="msg">Enter your first name</span></div>
+        <div data-req><label class="l" for="ln">Last name <span class="req">*</span></label><input id="ln" type="text" name="q19_fullName[last]" autocomplete="family-name"><span class="msg">Enter your last name</span></div>
+      </div>
+      <span class="hint" style="margin:-12px 0 16px">Use your name as it appears on student records.</span>
+      <div class="f" data-req data-pat="^\d{6,12}$"><label class="l" for="sid">Student ID <span class="req">*</span></label><input id="sid" type="text" inputmode="numeric" name="q20_studentId"><span class="msg">Enter your student ID (numbers only)</span></div>
+      <div class="f" data-req data-email><label class="l" for="em">Email address <span class="req">*</span></label><input id="em" type="email" name="q21_emailAddress" autocomplete="email" placeholder="you@st.ug.edu.gh"><span class="msg">Enter a valid email</span></div>
+      <div class="f" data-req data-pat="^\+?[\d\s()-]{9,18}$"><label class="l" for="ph">Phone / WhatsApp number <span class="req">*</span></label><input id="ph" type="tel" name="q22_phone[full]" autocomplete="tel" placeholder="+233 24 000 0000"><span class="msg">Enter a valid phone number</span></div>
+      <div class="f" id="photoF"><span class="l">Profile photo <span class="req">*</span></span>
+        <label class="drop" id="drop">
+          <span class="ava" id="ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+          <span><b id="dropT">Upload a clear photo of yourself</b><small>JPG, PNG or WEBP, up to 5 MB. We'll use it on our team page and slides.</small></span>
+          <input id="photo" type="file" name="q23_uploadA[]" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <span class="msg" id="photoMsg">Add a photo</span>
+      </div>
+    </section>
+
+    <section class="step" data-t="GitHub">
+      <h2>Your GitHub setup</h2>
+      <p class="lead">We need these to add you to the frontend and backend repos.</p>
+      <div class="f" data-req data-pat="^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"><label class="l" for="gh">GitHub username <span class="req">*</span></label><input id="gh" type="text" name="q26_githubUsername" autocomplete="username" placeholder="e.g. Maxorleans55"><span class="msg">Enter a valid GitHub username</span></div>
+      <div class="f" data-req data-email><label class="l" for="ghe">Email linked to your GitHub account <span class="req">*</span></label><input id="ghe" type="email" name="q27_emailLinked"><span class="hint">This must match the email in your Git settings, or your commits won't be credited to you.</span><span class="msg">Enter a valid email</span></div>
+      <div class="f" data-group="q28_haveYou[]"><span class="l">Have you set your Git user.email to that GitHub email? <span class="req">*</span></span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="q28_haveYou[]" value="Yes"><span>Yes</span></label>
+          <label class="chip"><input type="radio" name="q28_haveYou[]" value="No"><span>No</span></label>
+          <label class="chip"><input type="radio" name="q28_haveYou[]" value="Not sure, help me"><span>Not sure, help me</span></label>
+        </div><span class="msg">Pick one</span>
+        <span class="hint">To check, run <code>git config --global user.email</code> in a terminal.</span>
+      </div>
+    </section>
+
+    <section class="step" data-t="Skills">
+      <h2>Your skills with our stack</h2>
+      <p class="lead">Be honest. This is how we split the work fairly.</p>
+      <div class="f" id="mxF"><span class="l">Rate your comfort with each tool <span class="req">*</span></span>
+        <div class="legend"><span>N = None</span><span>B = Beginner</span><span>I = Intermediate</span><span>C = Confident</span></div>
+        <div class="mx" id="mx"></div><span class="msg">Rate every row</span>
+      </div>
+      <div class="f" data-group="q32_whichPart[]" data-max="2"><span class="l">Which part do you want to work on most? <span class="req">*</span> <span class="hint" style="display:inline">(pick up to 2)</span></span>
+        <div class="chips" id="parts"></div><span class="msg">Pick one or two areas</span>
+      </div>
+      <div class="f"><label class="l" for="proj">Briefly describe a project or code you've built before</label><textarea id="proj" name="q33_brieflyDescribe" placeholder="Optional"></textarea></div>
+    </section>
+
+    <section class="step" data-t="Project">
+      <h2>Project &amp; team</h2>
+      <p class="lead">The app needs full CRUD, sign-up and login, and at least 5 database collections.</p>
+      <div class="f"><label class="l" for="idea">Your project idea</label><textarea id="idea" name="q36_yourProject" placeholder="Title, and the real problem it solves (optional)"></textarea></div>
+      <div class="f" data-group="q37_wouldYou"><span class="l">Would you like to be group leader? <span class="req">*</span></span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="q37_wouldYou" value="Yes"><span>Yes</span></label>
+          <label class="chip"><input type="radio" name="q37_wouldYou" value="Maybe"><span>Maybe</span></label>
+          <label class="chip"><input type="radio" name="q37_wouldYou" value="No"><span>No</span></label>
+        </div><span class="msg">Pick one</span>
+      </div>
+      <div class="f" data-req><label class="l" for="hrs">Weekly hours you can commit <span class="req">*</span></label>
+        <select id="hrs" name="q38_weeklyHours"><option value="">Choose…</option><option>Less than 3 hours</option><option>3–6 hours</option><option>6–10 hours</option><option>10+ hours</option></select><span class="msg">Choose your hours</span>
+      </div>
+      <div class="f"><label class="l" for="else">Anything else we should know?</label><textarea id="else" name="q39_anythingElse" placeholder="Optional"></textarea></div>
+    </section>
+
+    <section class="step" data-t="Confirm">
+      <h2>Last step: the commitment</h2>
+      <p class="lead">These are the course's minimums for every member.</p>
+      <div class="f" data-group="q42_iUnderstand[]">
+        <label class="agree"><input type="checkbox" name="q42_iUnderstand[]" value="I understand"><span>I understand I must make at least 8 real commits (at least 3 in each repo), open at least 2 pull requests, review and merge at least 1, and present my own contribution in Week 11 or 12.</span></label>
+        <span class="msg">Tick the box to continue</span>
+      </div>
+      <div class="preview" id="preview">This is a preview. Submitting only works when the page is hosted on its own (for example on GitHub Pages or Netlify), so nothing was sent.</div>
+    </section>
+
+    <section class="step" data-t="Done" id="doneStep">
+      <div class="done-card">
+        <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>You're in the stack!</h2>
+        <p class="lead" style="margin:8px 0 0">Thanks! Your details have been received. Welcome to the StackLabs DCIT323 team.</p>
+      </div>
+    </section>
+
+    <div class="nav" id="nav">
+      <button type="button" class="btn" id="back">Back</button>
+      <button type="button" class="btn go" id="next">Next</button>
+    </div>
+  </form>
+  <p class="note">Answers go straight to the StackLabs Jotform.</p>
+  </div>
+</div>
+<iframe name="jfsink" id="jfsink" title="Submission" style="display:none"></iframe>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasGsap=typeof gsap!=='undefined';
+
+/* ---------- 3D scene ---------- */
+let world=null;
+if(typeof THREE!=='undefined'){
+  try{
+    const canvas=$('#scene');
+    const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+    r.setPixelRatio(Math.min(devicePixelRatio,2));r.setClearColor(0x03050c);
+    const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x03050c,0.035);
+    const cam=new THREE.PerspectiveCamera(60,1,0.1,200);cam.position.set(0,0,16);
+    const add=THREE.AdditiveBlending;
+    // starfield
+    const N=1800,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+    const c1=new THREE.Color(0x22d3ee),c2=new THREE.Color(0x2563eb),c3=new THREE.Color(0xffffff);
+    for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*80;pos[i*3+1]=(Math.random()-.5)*60;pos[i*3+2]=-Math.random()*90+20;
+      const c=[c1,c2,c3][i%3];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));sg.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:.12,vertexColors:true,transparent:true,opacity:.85,blending:add,depthWrite:false}));
+    scene.add(stars);
+    // neon rings, one per step, receding into space
+    const rings=new THREE.Group();scene.add(rings);
+    for(let i=0;i<6;i++){
+      const g=new THREE.Group();g.position.z=-i*14;
+      const core=new THREE.Mesh(new THREE.TorusGeometry(7.5,.05,12,160),new THREE.MeshBasicMaterial({color:i%2?0x2563eb:0x22d3ee}));
+      const glow=new THREE.Mesh(new THREE.TorusGeometry(7.5,.35,12,160),new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.12,blending:add,depthWrite:false}));
+      const halo=new THREE.Mesh(new THREE.TorusGeometry(7.5,1.1,12,160),new THREE.MeshBasicMaterial({color:0x2563eb,transparent:true,opacity:.05,blending:add,depthWrite:false}));
+      g.add(core,glow,halo);g.rotation.z=i*.6;rings.add(g);
+    }
+    // stacked-layer mark
+    const mark=new THREE.Group();
+    const lm=a=>new THREE.LineBasicMaterial({color:a,transparent:true,opacity:.9,blending:add});
+    const dia=[[0,0,-1.6],[2.4,0,0],[0,0,1.6],[-2.4,0,0]];
+    for(let k=0;k<3;k++){
+      const pts=(k===0?[...dia,dia[0]]:[dia[3],dia[2],dia[1]]).map(p=>new THREE.Vector3(p[0],-k*.9,p[2]));
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm(k===2?0x2563eb:0x22d3ee));
+      mark.add(line);
+      const fat=line.clone();fat.material=new THREE.LineBasicMaterial({color:0x22d3ee,transparent:true,opacity:.25,blending:add});fat.scale.setScalar(1.03);mark.add(fat);
+    }
+    mark.position.set(9,3,-6);mark.rotation.x=.35;scene.add(mark);
+    // floating cubes (data blocks)
+    const blocks=new THREE.Group();scene.add(blocks);
+    const bg=new THREE.BoxGeometry(.5,.5,.5),eg=new THREE.EdgesGeometry(bg);
+    for(let i=0;i<26;i++){const e=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:i%2?0x22d3ee:0x2563eb,transparent:true,opacity:.55,blending:add}));
+      e.position.set((Math.random()-.5)*36,(Math.random()-.5)*22,-Math.random()*75);e.userData.s=.2+Math.random()*.6;blocks.add(e)}
+    const size=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();mark.visible=w>=700;mark.position.x=9;mark.position.y=3};
+    const ro=new ResizeObserver(size);ro.observe(document.body);size();
+    const mouse={x:0,y:0};addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5});
+    const rig={z:16,spin:0};const clock=new THREE.Clock();
+    const tick=()=>{const t=clock.getElapsedTime();
+      cam.position.x+=(mouse.x*3-cam.position.x)*.04;cam.position.y+=(-mouse.y*2-cam.position.y)*.04;cam.position.z=rig.z;
+      cam.lookAt(0,0,rig.z-20);
+      if(!reduce){rings.children.forEach((g,i)=>g.rotation.z+=.0015*(i%2?-1:1));mark.rotation.y=t*.4;mark.position.y+=Math.sin(t*1.2)*.004;
+        blocks.children.forEach(b=>{b.rotation.x+=.004*b.userData.s;b.rotation.y+=.006*b.userData.s});stars.rotation.z=t*.01}
+      rings.rotation.z=rig.spin;mark.position.z=rig.z-22;
+      r.render(scene,cam);requestAnimationFrame(tick)};
+    tick();
+    world={go(i){const z=16-i*14;if(hasGsap&&!reduce)gsap.to(rig,{z,spin:i*.35,duration:1.6,ease:'power3.inOut'});else{rig.z=z;rig.spin=i*.35}}};
+  }catch(e){console.warn('3D scene unavailable',e)}
+}
+
+/* ---------- build dynamic fields ---------- */
+const tools=['React','TypeScript','Tailwind CSS','Node.js','Express.js','MongoDB / Mongoose','Git & GitHub (branches, pull requests)','Deployment (Vercel / Netlify / Render)','Figma / UI design'];
+const levels=['None','Beginner','Intermediate','Confident'];
+$('#mx').innerHTML=tools.map((t,r)=>`<div class="mrow" data-row="${r}"><span class="nm">${t.replace(/&/g,'&amp;')}</span><div class="seg" role="radiogroup" aria-label="${t.replace(/&/g,'&amp;')}">${levels.map(l=>`<label title="${l}"><input type="radio" name="mx${r}" value="${l}"><span>${l[0]}</span></label>`).join('')}</div></div>`).join('');
+const parts=['Frontend pages & components','UI / responsive design (Tailwind)','Figma UI design (bonus)','Backend API (Express routes & controllers)','Database models (MongoDB)','Authentication (register / login / logout)','Deployment & environment setup','API documentation & READMEs'];
+$('#parts').innerHTML=parts.map(p=>{const v=p.replace(/&/g,'&amp;');return `<label class="chip"><input type="checkbox" name="q32_whichPart[]" value="${v}"><span>${v}</span></label>`}).join('');
+$('#parts').addEventListener('change',()=>{const on=$$('#parts input:checked').length;$$('#parts input').forEach(i=>{i.disabled=!i.checked&&on>=2})});
+
+/* ---------- photo ---------- */
+const photo=$('#photo');let photoOk=false;
+const setPhoto=()=>{const f=photo.files[0];photoOk=false;$('#photoF').classList.remove('bad');
+  if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){$('#photoMsg').textContent='Use a JPG, PNG or WEBP image';$('#photoF').classList.add('bad');photo.value='';return}
+  if(f.size>5*1024*1024){$('#photoMsg').textContent='That photo is over 5 MB';$('#photoF').classList.add('bad');photo.value='';return}
+  photoOk=true;const img=new Image();img.alt='Your photo';img.src=URL.createObjectURL(f);$('#ava').replaceChildren(img);$('#dropT').textContent=f.name;
+  if(hasGsap&&!reduce)gsap.fromTo('#ava',{scale:.6,rotate:-20},{scale:1,rotate:0,duration:.7,ease:'back.out(2)'})};
+photo.addEventListener('change',setPhoto);
+['dragenter','dragover'].forEach(e=>$('#drop').addEventListener(e,()=>$('#drop').classList.add('over')));
+['dragleave','drop'].forEach(e=>$('#drop').addEventListener(e,()=>$('#drop').classList.remove('over')));
+
+/* ---------- steps ---------- */
+const steps=$$('.step'),last=steps.length-2;let cur=0;
+const rail=$('#rail');
+const drawRail=()=>{rail.innerHTML=steps.slice(0,last+1).map((s,i)=>`<button type="button" data-i="${i}" ${i===cur?'aria-current="step"':''} class="${i<cur?'done':''}" ${i>cur?'disabled':''}><span class="n">${i+1}</span><span class="t">${s.dataset.t}</span></button>`).join('')};
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)show(+b.dataset.i,-1)});
+
+const validate=i=>{const s=steps[i];let ok=true;
+  s.querySelectorAll('[data-req]').forEach(w=>{const el=w.querySelector('input,select,textarea');const v=el.value.trim();let good=!!v;
+    if(good&&w.dataset.email!==undefined)good=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    if(good&&w.dataset.pat)good=new RegExp(w.dataset.pat).test(v);
+    w.classList.toggle('bad',!good);if(!good)ok=false});
+  s.querySelectorAll('[data-group]').forEach(w=>{const n=w.querySelectorAll('input:checked').length;const good=n>0;w.classList.toggle('bad',!good);if(!good)ok=false});
+  if(i===0){if(!photoOk){$('#photoMsg').textContent=$('#photoMsg').textContent.startsWith('Add')||!photo.files.length?'Add a photo':$('#photoMsg').textContent;$('#photoF').classList.add('bad');ok=false}}
+  if(i===2){let all=true;$$('.mrow').forEach(r=>{const g=!!r.querySelector('input:checked');r.classList.toggle('bad',!g);if(!g)all=false});$('#mxF').classList.toggle('bad',!all);if(!all)ok=false}
+  if(!ok){const b=s.querySelector('.bad');b&&b.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    if(hasGsap&&!reduce)gsap.fromTo('.card',{x:-10},{x:0,duration:.5,ease:'elastic.out(1,.3)'})}
+  return ok};
+document.addEventListener('input',e=>{const w=e.target.closest('.bad');if(w&&w!==$('#photoF'))w.classList.remove('bad');const r=e.target.closest('.mrow');r&&r.classList.remove('bad')});
+document.addEventListener('change',e=>{const w=e.target.closest('[data-group].bad,.mrow.bad');w&&w.classList.remove('bad')});
+
+const show=(i,dir)=>{if(i===cur)return;const from=steps[cur],to=steps[i];
+  const swap=()=>{from.classList.remove('on');to.classList.add('on');cur=i;ui();const first=to.querySelector('input:not([type=hidden]),select,textarea');first&&i<=last&&first.focus({preventScroll:true})};
+  world&&world.go(i);
+  if(hasGsap&&!reduce){gsap.to('.card',{rotationY:dir*-28,z:-260,opacity:0,duration:.45,ease:'power2.in',onComplete(){swap();
+      gsap.fromTo('.card',{rotationY:dir*28,z:-260,opacity:0},{rotationY:0,z:0,opacity:1,duration:.7,ease:'power3.out'});
+      gsap.from(to.querySelectorAll('.f,h2,.lead,.done-card>*'),{y:18,opacity:0,stagger:.05,duration:.5,delay:.15,ease:'power2.out',clearProps:'transform,opacity'})}})}
+  else swap();
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'})};
+const ui=()=>{drawRail();$('#back').hidden=cur===0||cur>last;$('#next').textContent=cur===last?'Join the Stack':'Next';$('#nav').style.display=cur>last?'none':'flex'};
+$('#back').addEventListener('click',()=>show(cur-1,-1));
+$('#next').addEventListener('click',()=>{if(!validate(cur))return;if(cur<last)show(cur+1,1);else submit()});
+$('#f').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#next').click()}});
+$('#f').addEventListener('submit',e=>e.preventDefault());
+
+/* ---------- submit to Jotform ---------- */
+const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const submit=()=>{
+  for(let i=0;i<=last;i++)if(!validate(i)){show(i,-1);return}
+  // matrix → Jotform's q31_rateYour[row] format
+  $('#mxHidden').innerHTML='';tools.forEach((t,r)=>{const c=document.querySelector(`input[name="mx${r}"]:checked`);const h=document.createElement('input');h.type='hidden';h.name=`q31_rateYour[${r}]`;h.value=c?c.value:'';$('#mxHidden').append(h)});
+  if(framed){$('#preview').style.display='block';return}
+  const btn=$('#next');btn.disabled=true;btn.textContent='Sending…';
+  let doneOnce=false;const finish=()=>{if(doneOnce)return;doneOnce=true;btn.disabled=false;show(last+1,1);
+    if(world&&hasGsap&&!reduce)gsap.fromTo('.done-card .ring',{scale:0,rotate:-180},{scale:1,rotate:0,duration:1,delay:.6,ease:'back.out(1.8)'})};
+  $('#jfsink').addEventListener('load',finish,{once:true});setTimeout(finish,15000);
+  HTMLFormElement.prototype.submit.call($('#f'));
+};
+ui();
+
+/* ---------- card motion ---------- */
+if(hasGsap&&!reduce){
+  const st=$('#stage'),card=$('.card');
+  // entrance: card flies in from deep space
+  gsap.from(card,{z:-700,rotationX:28,rotationY:-12,opacity:0,duration:1.5,ease:'expo.out',delay:.15});
+  gsap.from('.step.on .f,.step.on h2,.step.on .lead,.nav',{y:24,opacity:0,stagger:.06,duration:.6,delay:.7,ease:'power2.out',clearProps:'transform,opacity'});
+  // idle float
+  gsap.to(st,{y:-10,duration:3.2,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  // 3D tilt + glare follow the cursor
+  if(matchMedia('(pointer:fine)').matches){
+    const rx=gsap.quickTo(st,'rotationX',{duration:.9,ease:'power3'}),ry=gsap.quickTo(st,'rotationY',{duration:.9,ease:'power3'});
+    addEventListener('pointermove',e=>{const b=st.getBoundingClientRect();
+      const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+      const k=card.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')?.4:1;
+      rx(gsap.utils.clamp(-7,7,-(y-.5)*9)*k);ry(gsap.utils.clamp(-9,9,(x-.5)*12)*k);
+      card.style.setProperty('--mx',(x*100).toFixed(1)+'%');card.style.setProperty('--my',(y*100).toFixed(1)+'%')});
+    document.documentElement.addEventListener('pointerleave',()=>{rx(0);ry(0)});
+  }else{
+    // touch screens: a slow drifting sway instead of cursor tilt
+    gsap.to(st,{rotationY:4,rotationX:-2,duration:4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  }
+}
+}
+</script>
+</body>
+</html>
