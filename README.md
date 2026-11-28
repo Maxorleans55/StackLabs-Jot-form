@@ -10,7 +10,7 @@ Answers are posted straight to the StackLabs Jotform (form ID `263314984660059`)
 1. **You:** full name, student ID, email, phone number
 2. **GitHub:** username, email linked to GitHub, whether Git `user.email` is set
 3. **Skills:** comfort with each tool in the stack, plus up to 2 preferred work areas
-4. **Project:** project idea, group-leader interest, weekly hours
+4. **Project:** project idea, group-leader interest
 5. **Confirm:** the course's commit and pull-request minimums
 
 ## Run locally
