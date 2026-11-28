@@ -330,11 +330,12 @@ const validate=i=>{const s=steps[i];let ok=true;
 document.addEventListener('input',e=>{const w=e.target.closest('.bad');if(w&&w!==$('#photoF'))w.classList.remove('bad');const r=e.target.closest('.mrow');r&&r.classList.remove('bad')});
 document.addEventListener('change',e=>{const w=e.target.closest('[data-group].bad,.mrow.bad');w&&w.classList.remove('bad')});
 
-const show=(i,dir)=>{if(i===cur)return;const from=steps[cur],to=steps[i];
-  const swap=()=>{from.classList.remove('on');to.classList.add('on');cur=i;ui();const first=to.querySelector('input:not([type=hidden]),select,textarea');first&&i<=last&&first.focus({preventScroll:true})};
+let busy=false;
+const show=(i,dir)=>{if(i===cur||busy)return;busy=true;const from=steps[cur],to=steps[i];
+  const swap=()=>{from.classList.remove('on');to.classList.add('on');cur=i;ui();if(reduce||!hasGsap)busy=false;const first=to.querySelector('input:not([type=hidden]),select,textarea');first&&i<=last&&first.focus({preventScroll:true})};
   world&&world.go(i);
   if(hasGsap&&!reduce){gsap.to('.card',{rotationY:dir*-28,z:-260,opacity:0,duration:.45,ease:'power2.in',onComplete(){swap();
-      gsap.fromTo('.card',{rotationY:dir*28,z:-260,opacity:0},{rotationY:0,z:0,opacity:1,duration:.7,ease:'power3.out'});
+      gsap.fromTo('.card',{rotationY:dir*28,z:-260,opacity:0},{rotationY:0,z:0,opacity:1,duration:.7,ease:'power3.out',onComplete(){busy=false}});
       gsap.from(to.querySelectorAll('.f,h2,.lead,.done-card>*'),{y:18,opacity:0,stagger:.05,duration:.5,delay:.15,ease:'power2.out',clearProps:'transform,opacity'})}})}
   else swap();
   scrollTo({top:0,behavior:reduce?'auto':'smooth'})};
