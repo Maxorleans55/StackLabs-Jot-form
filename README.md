@@ -4,10 +4,10 @@ A 3D, animated team-info form for the StackLabs DCIT323 final project group. It'
 
 **Live form:** https://maxorleans55.github.io/StackLabs-Jot-form/
 
-Answers, including each member's photo, are posted straight to the StackLabs Jotform (form ID `263314984660059`), so every submission lands in the Jotform inbox.
+Answers are posted straight to the StackLabs Jotform (form ID `263314984660059`), so every submission lands in the Jotform inbox.
 
 ## What it collects
-1. **You:** full name, student ID, email, phone/WhatsApp, profile photo (JPG/PNG/WEBP, max 5 MB)
+1. **You:** full name, student ID, email, phone/WhatsApp
 2. **GitHub:** username, email linked to GitHub, whether Git `user.email` is set
 3. **Skills:** comfort with each tool in the stack, plus up to 2 preferred work areas
 4. **Project:** project idea, group-leader interest, weekly hours
